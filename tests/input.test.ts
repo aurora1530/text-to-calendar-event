@@ -4,7 +4,8 @@ import { test } from 'node:test';
 test('不正な入力では追加せず、修正後は最新の入力で追加する', async () => {
   const elements = new Map<string, any>();
   for (const id of ['eventDetails', 'useHtml', 'generateLink', 'previewTitle',
-    'previewDescription', 'previewLocation', 'previewDate']) {
+    'previewDescription', 'previewLocation', 'previewDate', 'endTimeChoice',
+    'endTimeSource', 'durationEnd', 'explicitEnd']) {
     const listeners = new Map<string, () => void>();
     elements.set(id, {
       value: '', checked: false, disabled: false, innerText: '', innerHTML: '', listeners,
@@ -49,6 +50,33 @@ test('不正な入力では追加せず、修正後は最新の入力で追加�
     const format = (date: Date) => date.toISOString().replace(/-|:|\.\d+/g, '');
     assert.equal(url.searchParams.get('dates'),
       `${format(new Date(2026, 10, 2, 10))}/${format(new Date(2026, 10, 2, 12))}`);
+
+    const choice = elements.get('endTimeChoice');
+    const source = elements.get('endTimeSource');
+    assert.equal(choice.hidden, true);
+    input.value = '会議\n2026/11/2 12:00-13:00 2時間';
+    input.listeners.get('input')();
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    assert.equal(choice.hidden, false);
+    assert.equal(source.value, 'duration');
+    assert.match(elements.get('previewDate').innerText, /14:00$/);
+    assert.match(elements.get('explicitEnd').textContent, /13:00/);
+
+    source.value = 'explicit';
+    source.listeners.get('change')();
+    assert.match(elements.get('previewDate').innerText, /13:00$/);
+    button.listeners.get('click')();
+    assert.equal(new URL(opened[1]).searchParams.get('dates'),
+      `${format(new Date(2026, 10, 2, 12))}/${format(new Date(2026, 10, 2, 13))}`);
+
+    // 別の候補に変わったら、前の予定の選択を引き継がない。
+    input.value = '別の会議\n2026/11/3 12:00-13:00 2時間';
+    button.listeners.get('click')();
+    assert.equal(source.value, 'duration');
+    assert.match(elements.get('previewDate').innerText, /14:00$/);
+    input.value = '2026/11/3 12:00-13:00 1時間';
+    button.listeners.get('click')();
+    assert.equal(choice.hidden, true);
   } finally {
     for (const [key, descriptor] of originals) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor);

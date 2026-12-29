@@ -14,6 +14,13 @@
     <h1>Googleカレンダーイベント追加</h1><textarea id="eventDetails" placeholder="イベントの詳細を入力してください..."></textarea>
     <input type="checkbox" name="useHtml" id="useHtml">
     <label for="useHtml">クリップボードのHTMLを使用する</label>
+    <div id="endTimeChoice" hidden>
+      <label for="endTimeSource">終了日時を選択</label>
+      <select id="endTimeSource">
+        <option id="durationEnd" value="duration">所要時間から計算</option>
+        <option id="explicitEnd" value="explicit">入力した終了時刻</option>
+      </select>
+    </div>
     <button id="generateLink">イベントを追加</button>
 
     <h2>プレビュー</h2>
@@ -51,6 +58,8 @@
       を開始時刻とし、<code>2024/08/18 12:00</code> を終了時刻とします。</p>
     <p>また、<code>1時間</code> や <code>2時間半</code> といった文字があると、それらを予定の所要時間として認識します。<br>
       これらの時間を開始時刻に足した値を終了時刻とします。</p>
+    <p><code>12:00-13:00 2時間</code> のように終了時刻と所要時間が一致しない場合は、
+      終了日時を選択できます。初期値は所要時間から計算した <code>14:00</code> です。</p>
 
     <h3>ロケーション</h3>
     <p>地域を取得できる機能はまだありません。<br>

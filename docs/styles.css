@@ -19,6 +19,18 @@ textarea {
   box-sizing: border-box;
 }
 
+#endTimeChoice {
+  margin-top: 12px;
+}
+
+#endTimeSource {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px;
+  font: inherit;
+}
+
 button {
   display: block;
   width: 100%;

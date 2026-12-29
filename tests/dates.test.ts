@@ -67,6 +67,22 @@ for (const input of [
   });
 }
 
+test('終了時刻と所要時間が異なる場合は両方の候補を返す', () => {
+  const result = extractStartAndEndDates('２０２６年１２月３１日 ２３：００-０１：００ １時間半');
+  if (result.isAllday || !result.endChoices) throw new Error('Expected two end times');
+  assert.deepEqual(parts(result.endChoices.duration), [2027, 1, 1, 0, 30, 0, 0]);
+  assert.deepEqual(parts(result.endChoices.explicit), [2027, 1, 1, 1, 0, 0, 0]);
+  assert.equal(result.end.getTime(), result.endChoices.duration.getTime());
+});
+
+test('終了日時の候補が一つなら選択は不要', () => {
+  for (const text of ['12:00-13:00 1時間', '12:00-13:00', '12:00 2時間', '12:00']) {
+    const result = extractStartAndEndDates(text);
+    if (result.isAllday) throw new Error('Expected timed event');
+    assert.equal(result.endChoices, undefined);
+  }
+});
+
 test('時刻なしの日付は終日予定', () => {
   const result = extractStartAndEndDates('2026/11/01');
   assert.equal(result.isAllday, true);

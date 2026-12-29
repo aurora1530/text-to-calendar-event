@@ -3,6 +3,7 @@ export type EventDates =
       isAllday: false;
       start: Date;
       end: Date;
+      endChoices?: { duration: Date; explicit: Date };
     }
   | {
       isAllday: true;

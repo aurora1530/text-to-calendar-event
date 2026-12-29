@@ -80,21 +80,25 @@ export const extractStartAndEndDates = (text: string): EventDates => {
 
   const start = setTimeToDate(startDate, times[0]);
   const duration = findTimeRange(normalizedText);
-  let end: Date;
-  if (duration || times.length === 1) {
-    const { hour, minute } = duration ?? { hour: 1, minute: 0 };
-    end = new Date(start);
-    end.setMinutes(end.getMinutes() + hour * 60 + minute);
-  } else {
-    end = setTimeToDate(dates[1] ?? startDate, times[1]);
+  let explicit: Date | undefined;
+  if (times.length > 1) {
+    explicit = setTimeToDate(dates[1] ?? startDate, times[1]);
     // 終了日が省略されたときだけ、早い終了時刻を翌日として扱う。
-    if (dates.length < 2 && end.getTime() < start.getTime()) {
-      end.setDate(end.getDate() + 1);
+    if (dates.length < 2 && explicit < start) {
+      explicit.setDate(explicit.getDate() + 1);
     }
-    if (end.getTime() < start.getTime()) {
+    if (explicit < start) {
       throw new RangeError('終了日時は開始日時以降にしてください。');
     }
+    if (!duration) return { isAllday: false, start, end: explicit };
   }
 
+  const { hour, minute } = duration ?? { hour: 1, minute: 0 };
+  const end = new Date(start);
+  end.setMinutes(end.getMinutes() + hour * 60 + minute);
+  // 候補が異なる場合も、初期値は従来どおり所要時間から求める。
+  if (explicit && explicit.getTime() !== end.getTime()) {
+    return { isAllday: false, start, end, endChoices: { duration: end, explicit } };
+  }
   return { isAllday: false, start, end };
 };
